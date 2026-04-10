@@ -12,6 +12,7 @@ let refreshInterval = null;
 
 // Zone line series references
 let zoneLines = [];
+let priceLines = [];
 
 // ===== Initialization =====
 document.addEventListener("DOMContentLoaded", () => {
@@ -130,6 +131,12 @@ function drawOverlays() {
     });
     zoneLines = [];
 
+    // Remove old price lines
+    priceLines.forEach((line) => {
+        try { candleSeries.removePriceLine(line); } catch (_) { /* ignore */ }
+    });
+    priceLines = [];
+
     const markers = [];
 
     // Supply/Demand Zones
@@ -140,20 +147,22 @@ function drawOverlays() {
             const borderColor = zone.type === "demand" ? "#22c55e" : "#ef4444";
 
             // Add a price line for the zone
-            candleSeries.createPriceLine({
+            const topLine = candleSeries.createPriceLine({
                 price: zone.top,
                 color: borderColor,
                 lineWidth: 1,
                 lineStyle: LightweightCharts.LineStyle.Dashed,
                 axisLabelVisible: false,
             });
-            candleSeries.createPriceLine({
+            priceLines.push(topLine);
+            const bottomLine = candleSeries.createPriceLine({
                 price: zone.bottom,
                 color: borderColor,
                 lineWidth: 1,
                 lineStyle: LightweightCharts.LineStyle.Dashed,
                 axisLabelVisible: false,
             });
+            priceLines.push(bottomLine);
         });
     }
 

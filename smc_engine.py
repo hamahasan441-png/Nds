@@ -26,14 +26,14 @@ def detect_swing_points(df, left=3, right=3):
         is_high = True
         is_low = True
         for j in range(1, left + 1):
-            if highs[i] <= highs[i - j]:
+            if highs[i] < highs[i - j]:
                 is_high = False
-            if lows[i] >= lows[i - j]:
+            if lows[i] > lows[i - j]:
                 is_low = False
         for j in range(1, right + 1):
-            if highs[i] <= highs[i + j]:
+            if highs[i] < highs[i + j]:
                 is_high = False
-            if lows[i] >= lows[i + j]:
+            if lows[i] > lows[i + j]:
                 is_low = False
         swing_highs[i] = is_high
         swing_lows[i] = is_low
