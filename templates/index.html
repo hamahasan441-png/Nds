@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NDS Forex Signal Provider | Smart Money Concepts</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <h1 class="logo">📊 NDS <span>Signal Provider</span></h1>
+            <span class="tagline">Smart Money Concepts</span>
+        </div>
+        <div class="header-right">
+            <div class="live-indicator">
+                <span class="pulse"></span> LIVE
+            </div>
+            <span id="clock" class="clock"></span>
+        </div>
+    </header>
+
+    <main class="main-grid">
+        <!-- Left Sidebar - Pair List & Prices -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>Market Watch</h3>
+                <input type="text" id="pairSearch" placeholder="Search pair..." class="search-input">
+            </div>
+            <div class="pair-list" id="pairList">
+                {% for pair in pairs %}
+                <div class="pair-item {% if pair == 'EUR/USD' %}active{% endif %}"
+                     data-pair="{{ pair }}" onclick="selectPair('{{ pair }}')">
+                    <div class="pair-name">{{ pair }}</div>
+                    <div class="pair-price" id="price-{{ pair | replace('/', '-') }}">--</div>
+                    <div class="pair-spread" id="spread-{{ pair | replace('/', '-') }}">--</div>
+                </div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <!-- Center - Chart -->
+        <section class="chart-section">
+            <div class="chart-toolbar">
+                <div class="toolbar-left">
+                    <span class="current-pair" id="currentPairLabel">EUR/USD</span>
+                    <div class="timeframe-group">
+                        {% for tf in timeframes %}
+                        <button class="tf-btn {% if tf == 'H1' %}active{% endif %}"
+                                data-tf="{{ tf }}" onclick="selectTimeframe('{{ tf }}')">{{ tf }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="toolbar-right">
+                    <label class="toggle-label">
+                        <input type="checkbox" id="showOB" checked onchange="toggleOverlay('ob')"> OB
+                    </label>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="showFVG" checked onchange="toggleOverlay('fvg')"> FVG
+                    </label>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="showSD" checked onchange="toggleOverlay('sd')"> S/D
+                    </label>
+                    <label class="toggle-label">
+                        <input type="checkbox" id="showSweep" checked onchange="toggleOverlay('sweep')"> Sweeps
+                    </label>
+                </div>
+            </div>
+            <div id="chart" class="chart-container"></div>
+        </section>
+
+        <!-- Right Panel - Analysis & Signals -->
+        <aside class="analysis-panel">
+            <!-- Current Signal -->
+            <div class="signal-card" id="signalCard">
+                <h3>Current Signal</h3>
+                <div class="signal-badge" id="signalBadge">LOADING...</div>
+                <div class="signal-details">
+                    <div class="signal-row">
+                        <span>Score</span>
+                        <span id="signalScore">--</span>
+                    </div>
+                    <div class="signal-row">
+                        <span>Entry</span>
+                        <span id="signalEntry">--</span>
+                    </div>
+                    <div class="signal-row">
+                        <span>Stop Loss</span>
+                        <span id="signalSL" class="text-red">--</span>
+                    </div>
+                    <div class="signal-row">
+                        <span>Take Profit</span>
+                        <span id="signalTP" class="text-green">--</span>
+                    </div>
+                    <div class="signal-row">
+                        <span>Risk/Reward</span>
+                        <span id="signalRR">--</span>
+                    </div>
+                    <div class="signal-row">
+                        <span>Trend</span>
+                        <span id="signalTrend">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Reasons -->
+            <div class="reasons-card">
+                <h3>Analysis Reasons</h3>
+                <ul id="reasonsList" class="reasons-list">
+                    <li>Loading analysis...</li>
+                </ul>
+            </div>
+
+            <!-- SMC Components -->
+            <div class="components-card">
+                <h3>SMC Components</h3>
+                <div class="component-counts" id="componentCounts">
+                    <div class="count-item">
+                        <span class="count-label">Order Blocks</span>
+                        <span class="count-value" id="countOB">0</span>
+                    </div>
+                    <div class="count-item">
+                        <span class="count-label">Fair Value Gaps</span>
+                        <span class="count-value" id="countFVG">0</span>
+                    </div>
+                    <div class="count-item">
+                        <span class="count-label">S/D Zones</span>
+                        <span class="count-value" id="countSD">0</span>
+                    </div>
+                    <div class="count-item">
+                        <span class="count-label">Liquidity Sweeps</span>
+                        <span class="count-value" id="countSweep">0</span>
+                    </div>
+                    <div class="count-item">
+                        <span class="count-label">Structure Events</span>
+                        <span class="count-value" id="countStructure">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Pairs Signal Scanner -->
+            <div class="scanner-card">
+                <h3>Signal Scanner</h3>
+                <div class="scanner-list" id="scannerList">
+                    <div class="scanner-loading">Scanning all pairs...</div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
